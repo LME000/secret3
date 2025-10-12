@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>パスワード</title>
+<style>
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    color:#ccc;
+    font-family:"Share Tech Mono","Courier New",monospace;
+    -webkit-touch-callout:none;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+
+  
+  #main {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100%;
+    z-index:1;
+    position:relative;
+  }
+
+  
+  .btn {
+    position: relative;
+    padding: 1em 3em;
+    font-size: 2.2vw;
+    color: #0ff;
+    background: radial-gradient(circle at 30% 30%, #0a0a0a, #000);
+    border: 2px solid #0ff;
+    border-radius: 12px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px #0ff3, inset 0 0 20px #0ff1;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 300%;
+    background: linear-gradient(60deg, transparent, rgba(0,255,255,0.3), transparent);
+    transform: translateY(-100%);
+    opacity: 0;
+    transition: 0.4s;
+  }
+
+  .btn:hover::before {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .btn:hover {
+    color: #fff;
+    border-color: #9ff;
+    box-shadow: 0 0 15px #0ff, inset 0 0 20px #0ff3;
+    text-shadow: 0 0 5px #0ff, 0 0 20px #0ff;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+    background: radial-gradient(circle at 50% 50%, #022, #000);
+    box-shadow: 0 0 25px #0ff9, inset 0 0 25px #0ff6;
+  }
+
+  @keyframes flashLine {
+    0% {opacity: 0; transform: translateX(-100%);}
+    50% {opacity: 1; transform: translateX(100%);}
+    100% {opacity: 0; transform: translateX(200%);}
+  }
+
+  #glitch, #overlay, #flash, #bsod {
+    position:fixed;
+    inset:0;
+    display:none;
+  }
+  #overlay{
+    background:radial-gradient(circle at center,#111 0%,#000 80%);
+    z-index:2;
+  }
+  #glitch{
+    z-index:3;
+    mix-blend-mode:screen;
+    pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,0.02) 0 2px,transparent 2px 4px),
+      repeating-linear-gradient(90deg,rgba(255,255,255,0.02) 0 2px,transparent 2px 4px);
+    animation:noise 0.12s steps(2) infinite;
+  }
+  @keyframes noise{
+    0%{transform:translate(0,0)}
+    50%{transform:translate(-3px,1px)}
+    100%{transform:translate(2px,-2px)}
+  }
+  #rgb {
+    position:fixed;inset:0;
+    mix-blend-mode:screen;
+    display:none;
+    z-index:4;
+    background:linear-gradient(90deg,rgba(255,0,0,0.1),rgba(0,255,255,0.1));
+    animation:rgbShake 0.1s steps(2) infinite;
+  }
+  @keyframes rgbShake {
+    0%{transform:translate(0,0)}
+    50%{transform:translate(-2px,2px)}
+    100%{transform:translate(0,0)}
+  }
+  #garble {
+    position:fixed;
+    inset:0;
+    font-size:2.8vw;
+    color:#0f0;
+    z-index:6;
+    pointer-events:none;
+    display:none;
+    background:rgba(0,0,0,0.9);
+    text-align:center;
+    padding-top:20vh;
+    text-shadow:0 0 5px #0f0,0 0 15px #0f0;
+    animation:garbleAnim 0.1s steps(2) infinite;
+    overflow-wrap:break-word;
+  }
+  @keyframes garbleAnim {
+    0%{filter:blur(1px) hue-rotate(0deg);}
+    50%{filter:blur(2px) hue-rotate(180deg);}
+    100%{filter:blur(1px) hue-rotate(360deg);}
+  }
+  #flash{
+    background:#fff;
+    opacity:0;
+    z-index:9;
+  }
+  #bsod{
+    background:#002b9b;
+    color:#fff;
+    font-family:"Segoe UI",sans-serif;
+    display:none;
+    z-index:10;
+    padding:10vh 10vw;
+    box-sizing:border-box;
+    text-align:left;
+  }
+  #bsod .emoji{font-size:12vw;line-height:0;}
+  #bsod .text{margin-top:4vh;font-size:3.5vw;line-height:1.6;}
+  #bsod .percent{margin-top:6vh;font-size:3vw;}
+  #bsod .hint{margin-top:6vh;font-size:2.5vw;color:#aaccff;}
+  .fadeOut{animation:fadeOut 0.6s forwards;}
+  @keyframes fadeOut{to{opacity:0;filter:blur(5px);visibility:hidden;}}
+  @media (min-width:768px) {
+    .btn{font-size:18px;}
+    #garble{font-size:22px;}
+    #bsod .text{font-size:22px;}
+    #bsod .percent{font-size:18px;}
+    #bsod .hint{font-size:14px;}
+  }
+</style>
+</head>
+<body>
+<div id="main">
+  <button id="triggerBtn" class="btn">異常を起こす</button>
+</div>
+
+<div id="overlay"></div>
+<div id="glitch"></div>
+<div id="rgb"></div>
+<div id="garble"></div>
+<div id="flash"></div>
+<div id="bsod">
+  <div class="emoji">:(</div>
+  <div class="text">
+    お使いのデバイスに問題が発生したため、再起動する必要があります。<br>
+    エラー情報を収集しています。自動的に再起動します。
+  </div>
+  <div class="percent" id="percent">0% 完了</div>
+  <div class="hint">https://tinyurl.com/5cyau28b</div>
+</div>
+
+<script>
+const main = document.getElementById("main");
+const overlay = document.getElementById("overlay");
+const glitch = document.getElementById("glitch");
+const rgb = document.getElementById("rgb");
+const garble = document.getElementById("garble");
+const flash = document.getElementById("flash");
+const bsod = document.getElementById("bsod");
+const percent = document.getElementById("percent");
+const triggerBtn = document.getElementById("triggerBtn");
+let timers = [];
+
+const customGarbleTexts = [
+  "……我々は望む、七つの嘆きを。",
+  "……我々は覚えている、ジェリコの古則を。",
+  "……我々は望む、ジェリコの嘆きを。",
+  "……我々は覚えている、七つの古則を。"
+];
+
+function flashOnce() {
+  flash.style.display = "block";
+  flash.animate([{opacity:1},{opacity:0}],{duration:300});
+  setTimeout(()=>flash.style.display="none",400);
+}
+
+function randomGarbleText(len=400){
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*?!";
+  let s = "";
+  for(let i=0;i<len;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+
+function getGarbleText(step){
+  if(customGarbleTexts[step] && customGarbleTexts[step].trim()!==""){
+    return customGarbleTexts[step];
+  }
+  return randomGarbleText(400 + step*200);
+}
+
+function triggerSequence(){
+  if(bsod.style.display==="block") return;
+  main.classList.add("fadeOut");
+  overlay.style.display="block";
+  glitch.style.display="block";
+  rgb.style.display="block";
+  garble.style.display="block";
+  garble.innerText=getGarbleText(0);
+  flashOnce();
+
+  timers.push(setTimeout(()=>{flashOnce(); garble.innerText=getGarbleText(1);},400));
+  timers.push(setTimeout(()=>{flashOnce(); garble.innerText=getGarbleText(2);},800));
+  timers.push(setTimeout(()=>{garble.innerText=getGarbleText(3);},1100));
+
+  timers.push(setTimeout(()=>{flash.style.display="block"; flash.animate([{opacity:1},{opacity:1}],{duration:200});},1400));
+
+  timers.push(setTimeout(()=>{
+    glitch.style.display="none";
+    rgb.style.display="none";
+    overlay.style.display="none";
+    garble.style.display="none";
+    flash.style.display="none";
+    bsod.style.display="block";
+    simulateProgress();
+  },1700));
+}
+
+function simulateProgress(){
+  let p = 0;
+  const id = setInterval(()=>{
+    p += Math.floor(Math.random()*8)+2;
+    if(p>100)p=100;
+    percent.textContent = p + "% 完了";
+    if(p===100){clearInterval(id);}
+  },180);
+}
+
+triggerBtn.addEventListener("click", triggerSequence);
+</script>
+</body>
+</html>
